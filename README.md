@@ -67,7 +67,7 @@ Para abrir a interface gráfica local:
 streamlit run streamlit_app.py
 ```
 
-Escolha os itens, informe o nome do cliente e clique em **Simular pedido**. A tela apresenta o resultado do fluxo simulado e permite expandir os dados do pedido.
+Informe o nome do cliente, escolha a quantidade de cada item e clique em **Simular pedido**. A tela mantém o último resultado visível, mostra cada etapa simulada e permite expandir os dados do pedido.
 
 ## Implantar na AWS
 
