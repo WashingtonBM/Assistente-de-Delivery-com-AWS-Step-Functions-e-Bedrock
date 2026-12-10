@@ -36,6 +36,7 @@ O resultado contém os dados do pedido, o pagamento simulado, o entregador atrib
 │   └── resumo_pedido.txt
 ├── scripts/demo_local.py
 ├── stepfunctions/delivery-workflow.asl.json
+├── streamlit_app.py
 ├── template.yaml
 ├── requirements.txt
 └── tests/
@@ -59,6 +60,14 @@ python scripts/demo_local.py
 ```
 
 O script executa as funções locais de validação, pagamento simulado e seleção do entregador. A mensagem final é fixa e identificada como simulação: **não chama AWS Step Functions nem Amazon Bedrock**. Isso permite demonstrar a lógica do projeto sem credenciais ou custos AWS, mas não substitui capturas de uma execução real na Console.
+
+Para abrir a interface gráfica local:
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Escolha os itens, informe o nome do cliente e clique em **Simular pedido**. A tela apresenta o resultado do fluxo simulado e permite expandir os dados do pedido.
 
 ## Implantar na AWS
 
