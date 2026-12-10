@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Assistente de delivery demonstrativo com Step Functions e Amazon Bedrock.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-3-5-sonnet-20240620-v1:0
+    Description: ID de um modelo Anthropic habilitado na região da implantação.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Handler: app.lambda_handler
+    Timeout: 30
+    MemorySize: 128
+
+Resources:
+  ValidarPedidoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/validar_pedido/
+      Description: Valida se o pedido contém itens.
+
+  ProcessarPagamentoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/processar_pagamento/
+      Description: Simula a aprovação do pagamento.
+
+  SelecionarEntregadorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/selecionar_entregador/
+      Description: Simula a seleção de um entregador.
+
+  GerarStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: lambdas/gerar_status/
+      Description: Gera uma mensagem de status com Amazon Bedrock.
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}
+
+  DeliveryStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      DefinitionUri: stepfunctions/delivery-workflow.asl.json
+      DefinitionSubstitutions:
+        ValidarPedidoFunctionArn: !GetAtt ValidarPedidoFunction.Arn
+        ProcessarPagamentoFunctionArn: !GetAtt ProcessarPagamentoFunction.Arn
+        SelecionarEntregadorFunctionArn: !GetAtt SelecionarEntregadorFunction.Arn
+        GerarStatusFunctionArn: !GetAtt GerarStatusFunction.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ValidarPedidoFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref ProcessarPagamentoFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref SelecionarEntregadorFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref GerarStatusFunction
+
+Outputs:
+  DeliveryStateMachineArn:
+    Description: ARN da máquina de estados do fluxo de delivery.
+    Value: !Ref DeliveryStateMachine

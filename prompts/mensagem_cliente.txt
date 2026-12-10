@@ -1,0 +1,2 @@
+Gere uma mensagem amigável e breve para o cliente sobre seu pedido de delivery.
+Use somente o nome do cliente e o entregador informados. Não invente prazo ou localização.
