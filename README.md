@@ -34,6 +34,7 @@ O resultado contém os dados do pedido, o pagamento simulado, o entregador atrib
 ├── prompts/
 │   ├── mensagem_cliente.txt
 │   └── resumo_pedido.txt
+├── scripts/demo_local.py
 ├── stepfunctions/delivery-workflow.asl.json
 ├── template.yaml
 ├── requirements.txt
@@ -48,6 +49,16 @@ Requer Python 3.10+:
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
+
+## Demonstração sem conta AWS
+
+Para executar uma simulação local do fluxo com o pedido de exemplo:
+
+```bash
+python scripts/demo_local.py
+```
+
+O script executa as funções locais de validação, pagamento simulado e seleção do entregador. A mensagem final é fixa e identificada como simulação: **não chama AWS Step Functions nem Amazon Bedrock**. Isso permite demonstrar a lógica do projeto sem credenciais ou custos AWS, mas não substitui capturas de uma execução real na Console.
 
 ## Implantar na AWS
 

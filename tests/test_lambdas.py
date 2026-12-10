@@ -23,6 +23,7 @@ selecionar_entregador = load_lambda(
     "selecionar_entregador", "lambdas/selecionar_entregador/app.py"
 )
 gerar_status = load_lambda("gerar_status", "lambdas/gerar_status/app.py")
+demo_local = load_lambda("demo_local", "scripts/demo_local.py")
 
 
 class DeliveryLambdaTests(unittest.TestCase):
@@ -64,6 +65,19 @@ class DeliveryLambdaTests(unittest.TestCase):
     def test_status_rejects_missing_required_fields(self):
         with self.assertRaises(ValueError):
             gerar_status.lambda_handler({"cliente": "Ana"}, None)
+
+    def test_local_demo_runs_without_aws_and_marks_simulated_message(self):
+        event = {
+            "cliente": "Ana",
+            "itens": [{"nome": "Pizza", "quantidade": 1}],
+        }
+
+        result = demo_local.run_demo(event)
+
+        self.assertNotIn("pedido_status", event)
+        self.assertEqual(result["pagamento"], "APROVADO")
+        self.assertEqual(result["entregador"], "Carlos")
+        self.assertIn("não foram chamados", result["mensagem_cliente"])
 
 
 if __name__ == "__main__":
